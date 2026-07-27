@@ -19,6 +19,28 @@
 
 #include "config.h"
 
+// Third-party library includes (outside anonymous namespace for correct linkage)
+#include <PNGdec.h>
+#undef local
+static PNG pngDecoder;
+static uint16_t *pngDecodeTarget = nullptr;
+
+int pngTileCallback(PNGDRAW *pDraw)
+{
+    if (!pngDecodeTarget || pDraw->iWidth != 256) return -1;
+    uint16_t line[256];
+    pngDecoder.getLineAsRGB565(pDraw, line, PNG_RGB565_BIG_ENDIAN, 0xffffffff);
+    memcpy(pngDecodeTarget + pDraw->y * 256, line, pDraw->iWidth * sizeof(uint16_t));
+    return 0;
+}
+
+#define EXTERNAL_GPS_ENABLED
+
+#ifdef EXTERNAL_GPS_ENABLED
+#include <TinyGPSPlus.h>
+TinyGPSPlus gpsParser;
+#endif
+
 namespace {
 
 constexpr char APP_NAME[] = "FlightMate";
@@ -619,24 +641,6 @@ int fetchMetarWindow(const char *icao, uint8_t hours, String &report, String &de
                   detail.c_str());
     http.end();
     return code;
-}
-
-// ── PNG Decode via PNGdec ───────────────────────────────────────────
-
-#include <PNGdec.h>
-
-#undef local
-
-static PNG pngDecoder;
-static uint16_t *pngDecodeTarget = nullptr;
-
-int pngTileCallback(PNGDRAW *pDraw)
-{
-    if (!pngDecodeTarget || pDraw->iWidth != 256) return -1;
-    uint16_t line[256];
-    pngDecoder.getLineAsRGB565(pDraw, line, PNG_RGB565_BIG_ENDIAN, 0xffffffff);
-    memcpy(pngDecodeTarget + pDraw->y * 256, line, pDraw->iWidth * sizeof(uint16_t));
-    return 0;
 }
 
 void weatherTask(void *)
@@ -2222,13 +2226,6 @@ void handleCharacter(char key)
 // The Cardputer ADV has no built-in GPS. The CAP LORA-1262 top-hat module
 // provides an AT6668 GNSS via its 2×7-pin header (GPS_TX→G1/GPIO1 RX,
 // GPS_RX→G2/GPIO2 TX). Data is read from Serial1 and parsed with TinyGPSPlus.
-
-#define EXTERNAL_GPS_ENABLED
-
-#ifdef EXTERNAL_GPS_ENABLED
-#include <TinyGPSPlus.h>
-TinyGPSPlus gpsParser;
-#endif
 
 void updateGps()
 {
