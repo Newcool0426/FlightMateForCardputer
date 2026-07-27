@@ -1128,7 +1128,7 @@ void drawAirport()
         strftime(fetched, sizeof(fetched), "UPDATED %m-%d %H:%M", &local);
         drawText(fetched, 96, 108, C_MUTED);
     }
-    drawChrome("R Refresh  L Display  F1 Home");
+    drawChrome("R Refresh  L Bright  Q Home");
 }
 
 void blitTile(const MapTile &tile, int32_t destinationX, int32_t destinationY)
@@ -1208,7 +1208,7 @@ void drawFlight()
     drawText("ALT M", sideX + 4, 90, C_MUTED);
     drawText("Z" + String(mapState.zoom), sideX + 4, 106, C_PRIMARY);
     drawText("(c) OSM", 4, 122, C_BLACK);
-    drawChrome("WASD Pan  Q/E Zoom  C Center  F1 Home");
+    drawChrome("WASD Pan  Q/E Zoom  C Center  H Home");
 }
 
 // ── Logbook ──────────────────────────────────────────────────────────
@@ -1696,7 +1696,7 @@ void drawLogList()
             drawText(String(entry.departureIcao) + ">" + entry.arrivalIcao, 170, y + 4, C_TEXT);
         }
     }
-    drawChrome("N New  W/S  ENTER Detail  F1 Home");
+    drawChrome("N New  W/S Enter  Q Home");
 }
 
 void drawLogDetail()
@@ -1713,7 +1713,7 @@ void drawLogDetail()
     drawText(String("DIST ") + logRecord.distanceKm + " KM DUR " + logRecord.durationMin + " MIN",
              10, 88, C_TEXT);
     drawText(clippedText(logRecord.notes, 42), 10, 100, C_MUTED);
-    drawChrome("E Edit  F1 Back");
+    drawChrome("E Edit  Q Back");
 }
 
 void beginTextEdit(EditOwner owner, const char *label, char *destination, size_t capacity,
@@ -1796,7 +1796,7 @@ void drawLogEdit()
         drawCentered("UNSAVED CHANGES", SCREEN_W / 2, 58, C_WARNING);
         drawCentered("S Save  D Discard  C Continue", SCREEN_W / 2, 80, C_TEXT);
     }
-    drawChrome("W/S  ENTER Edit  A/D Step  F1 Exit");
+    drawChrome("W/S Enter  A/D Step  Q Exit");
 }
 
 enum SettingsRow : uint8_t {
@@ -1857,7 +1857,7 @@ void drawSettings()
     }
     drawText(String("SD ") + (sdReady ? "READY" : "MISSING") + "  LOGS " + String(logCount),
              6, SCREEN_H - BOTTOM_H - 14, C_MUTED);
-    drawChrome("W/S Select  ENTER Change  F1 Home");
+    drawChrome("W/S Select  Enter Change  Q Home");
 }
 
 void drawWifiList()
@@ -1874,7 +1874,7 @@ void drawWifiList()
                  row == wifiSelection ? C_PRIMARY : C_TEXT);
         drawText(String(scannedRssi[row]) + " dBm", 180, y + 3, C_MUTED);
     }
-    drawChrome("W/S  ENTER Use SSID  F1 Back");
+    drawChrome("W/S Enter  Q Back");
 }
 
 void beginSettingsEdit(uint8_t row)
