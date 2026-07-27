@@ -966,13 +966,10 @@ void pollKeyboard()
         return;
     }
 
-    // Tab interpreted as H (home shortcut)
+    // Tab → forward navigation
     if (state.tab) {
-        if (page == Page::Flight) clearTileCache();
-        if (wifiScanRunning) { WiFi.scanDelete(); wifiScanRunning = false; }
-        editText = false;
-        page = Page::Home;
-        dirty = true;
+        wakeScreen();
+        handleCharacter('\t');
         return;
     }
 
@@ -1085,7 +1082,7 @@ void drawHome()
         drawText(titles[index], x + 8, y + 6, homeSelection == index ? C_PRIMARY : C_TEXT, 1);
         drawText(subtitles[index], x + 8, y + 27, C_MUTED);
     }
-    drawChrome("WASD Select  ENTER Open  L=Brightness");
+    drawChrome("WASD/Tab  ENTER Open  L=Brightness");
 }
 
 void drawAirport()
@@ -1849,10 +1846,10 @@ void drawSettings()
     const uint8_t first = settingsSelection > 5 ? settingsSelection - 5 : 0;
     for (uint8_t visible = 0; visible < 6 && first + visible < SETTINGS_ROW_COUNT; ++visible) {
         const uint8_t row = first + visible;
-        const int16_t y = 28 + visible * 18;
-        drawPanel(4, y, 232, 16, row == settingsSelection);
-        drawText(settingsLabel(row), 8, y + 4, C_MUTED);
-        drawText(clippedText(settingsValue(row), 22), 144, y + 4,
+        const int16_t y = 18 + visible * 16;
+        drawPanel(4, y, 232, 14, row == settingsSelection);
+        drawText(settingsLabel(row), 8, y + 3, C_MUTED);
+        drawText(clippedText(settingsValue(row), 22), 144, y + 3,
                  row == settingsSelection ? C_PRIMARY : C_TEXT);
     }
     drawText(String("SD ") + (sdReady ? "READY" : "MISSING") + "  LOGS " + String(logCount),
@@ -1945,6 +1942,9 @@ bool commitActiveEdit()
     setenv("TZ", settings.timezone, 1);
     tzset();
     saveSettings();
+    if (editTarget == ROW_WIFI_SSID || editTarget == ROW_WIFI_PASSWORD) {
+        connectWifi();
+    }
     updateNearestAirport(true);
     setStatus("SETTING SAVED");
     return true;
@@ -2154,6 +2154,11 @@ void handleCharacter(char key)
 
     if (key == 'l') {
         cycleDisplayBrightness();
+        return;
+    }
+
+    if (key == '\t') {
+        moveSelection(1);
         return;
     }
 
