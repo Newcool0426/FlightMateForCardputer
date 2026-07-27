@@ -75,7 +75,7 @@ constexpr uint16_t C_MUTED = 0x7CCF;
 constexpr uint16_t C_GRID = 0x1A65;
 constexpr uint16_t C_BLACK = 0x0000;
 
-constexpr uint8_t DISPLAY_LEVELS[] = {4, 8, 12, 16};
+constexpr uint8_t DISPLAY_LEVELS[] = {64, 128, 192, 255};
 constexpr uint8_t DISPLAY_PERCENT[] = {25, 50, 75, 100};
 constexpr uint32_t SCREEN_TIMEOUTS[] = {30000, 60000, 300000, 600000, 0};
 constexpr char METAR_URL_PREFIX[] =
@@ -1085,7 +1085,7 @@ void drawHome()
         drawText(titles[index], x + 8, y + 6, homeSelection == index ? C_PRIMARY : C_TEXT, 1);
         drawText(subtitles[index], x + 8, y + 27, C_MUTED);
     }
-    drawChrome("WASD Select  ENTER Open  F1 Home");
+    drawChrome("WASD Select  ENTER Open  L=Brightness");
 }
 
 void drawAirport()
@@ -2152,6 +2152,11 @@ void handleCharacter(char key)
         return;
     }
 
+    if (key == 'l') {
+        cycleDisplayBrightness();
+        return;
+    }
+
     switch (page) {
     case Page::Home:
         if (key == 'w' || key == 'a') moveSelection(-1);
@@ -2161,7 +2166,6 @@ void handleCharacter(char key)
     case Page::Airport:
         if (key == 'f' || key == 'q') goHome();
         else if (key == 'r') requestWeather(true);
-        else if (key == 'l') cycleDisplayBrightness();
         break;
     case Page::Flight:
         if (key == 'w') mapState.panY -= 96;
@@ -2174,7 +2178,7 @@ void handleCharacter(char key)
             mapState.panX = 0;
             mapState.panY = 0;
             mapState.follow = true;
-        } else if (key == 'l') cycleDisplayBrightness();
+        }
         dirty = true;
         break;
     case Page::LogList:
