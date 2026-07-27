@@ -30,11 +30,15 @@ jobs:
       - name: Build firmware
         run: pio run
 
-      - name: Upload firmware binary
+      - name: Prepare M5Launcher binary
+        run: |
+          cp .pio/build/m5stack-cardputer/firmware.bin FlightMate.bin
+          echo "FlightMate.bin → 放入 SD:/APPS/ 或 SD:/flash/，用 M5Launcher 启动" > README_M5Launcher.txt
+
+      - name: Upload M5Launcher binary
         uses: actions/upload-artifact@v6
         with:
-          name: firmware
+          name: FlightMate
           path: |
-            .pio/build/*/firmware.bin
-            .pio/build/*/partitions.bin
-            .pio/build/*/bootloader.bin
+            FlightMate.bin
+            README_M5Launcher.txt
