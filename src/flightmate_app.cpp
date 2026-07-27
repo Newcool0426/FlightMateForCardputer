@@ -625,15 +625,18 @@ int fetchMetarWindow(const char *icao, uint8_t hours, String &report, String &de
 
 #include <PNGdec.h>
 
+#undef local
+
 static PNG pngDecoder;
 static uint16_t *pngDecodeTarget = nullptr;
 
-void pngTileCallback(PNGDRAW *pDraw)
+int pngTileCallback(PNGDRAW *pDraw)
 {
-    if (!pngDecodeTarget || pDraw->iWidth != 256) return;
+    if (!pngDecodeTarget || pDraw->iWidth != 256) return -1;
     uint16_t line[256];
     pngDecoder.getLineAsRGB565(pDraw, line, PNG_RGB565_BIG_ENDIAN, 0xffffffff);
     memcpy(pngDecodeTarget + pDraw->y * 256, line, pDraw->iWidth * sizeof(uint16_t));
+    return 0;
 }
 
 void weatherTask(void *)
@@ -948,21 +951,6 @@ void pollKeyboard()
     M5Cardputer.update();
     if (!M5Cardputer.Keyboard.isChange()) return;
     auto state = M5Cardputer.Keyboard.keysState();
-
-    // Function keys
-    if (state.f1) {
-        if (editText) {
-            handleCharacter('\n');
-        } else {
-            if (page == Page::Home) {}
-            else if (page == Page::Flight) clearTileCache();
-            if (wifiScanRunning) { WiFi.scanDelete(); wifiScanRunning = false; }
-            editText = false;
-            page = Page::Home;
-            dirty = true;
-        }
-        return;
-    }
 
     // Enter
     if (state.enter) {
