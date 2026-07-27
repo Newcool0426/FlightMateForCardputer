@@ -41,8 +41,6 @@ int pngTileCallback(PNGDRAW *pDraw)
 TinyGPSPlus gpsParser;
 #endif
 
-namespace {
-
 constexpr char APP_NAME[] = "FlightMate";
 constexpr char APP_VERSION[] = "1.07-CARDPUTER";
 constexpr uint16_t SCREEN_W = 240;
@@ -2341,8 +2339,6 @@ void timeSyncCallback(struct timeval *)
 }
 
 // ── Public API ───────────────────────────────────────────────────────
-
-} // namespace
 
 void flightMateSetup()
 {
